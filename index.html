@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>BSCE 1B — QR Attendance</title>
+
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f0f1;
+      color: #333;
+    }
+
+    .header {
+      background: #7A0E1F;
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .logo {
+      width: 75px;
+      height: 75px;
+      object-fit: contain;
+      background: white;
+      border-radius: 50%;
+      padding: 5px;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 23px;
+    }
+
+    .header p {
+      margin: 5px 0 0;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      padding: 15px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,.08);
+    }
+
+    .title {
+      color: #7A0E1F;
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    select {
+      width: 100%;
+      padding: 13px;
+      border: 2px solid #dec9ce;
+      border-radius: 10px;
+      font-size: 16px;
+      background: white;
+    }
+
+    #reader {
+      width: 100%;
+      margin-top: 15px;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f4e7e9;
+      color: #7A0E1F;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .result {
+      display: none;
+      text-align: center;
+      margin-top: 12px;
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    .success {
+      display: block;
+      background: #e5f5e9;
+      border: 1px solid #9bd1a7;
+      color: #17652f;
+    }
+
+    .error {
+      display: block;
+      background: #f9e5e5;
+      border: 1px solid #dfa2a2;
+      color: #8b1e1e;
+    }
+
+    .duplicate {
+      display: block;
+      background: #fff3d5;
+      border: 1px solid #e4ca82;
+      color: #765600;
+    }
+
+    .big {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .small {
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .recent-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .recent-name {
+      font-weight: bold;
+      color: #7A0E1F;
+    }
+
+    .recent-info {
+      font-size: 11px;
+      color: #777;
+      margin-top: 3px;
+    }
+
+    .step {
+      display: flex;
+      gap: 10px;
+      margin: 13px 0;
+    }
+
+    .number {
+      min-width: 30px;
+      height: 30px;
+      background: #7A0E1F;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+    }
+
+    .step strong {
+      color: #7A0E1F;
+      font-size: 14px;
+    }
+
+    .step div:last-child {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .footer {
+      margin-top: 15px;
+      background: #7A0E1F;
+      color: white;
+      text-align: center;
+      padding: 12px;
+      font-size: 11px;
+    }
+
+    @media(max-width:500px) {
+      .header h1 {
+        font-size: 20px;
+      }
+
+      #reader {
+        min-height: 280px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+
+    <!-- SECTION LOGO -->
+    <img
+      class="logo"
+      src="https://drive.google.com/uc?export=view&id=1nZsfSsRGdditrAXm_SJCx_HdZwTSFk9D"
+      alt="BSCE 1B Logo"
+    >
+
+    <h1>BSCE 1B — EVENING</h1>
+
+    <p>QR ATTENDANCE SYSTEM</p>
+
+  </div>
+
+
+  <div class="container">
+
+    <!-- OFFICER -->
+
+    <div class="card">
+
+      <div class="title">
+        👤 Attendance Officer
+      </div>
+
+      <select id="officer">
+
+        <option value="">
+          Select Officer
+        </option>
+
+        <option value="Alexa Toledo">
+          Alexa Toledo
+        </option>
+
+        <option value="Rosni Mangas">
+          Rosni Mangas
+        </option>
+
+        <option value="Sean Collamat">
+          Sean Collamat
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- LIVE SCANNER -->
+
+    <div class="card">
+
+      <div class="title">
+        📷 Live QR Scanner
+      </div>
+
+      <div id="reader"></div>
+
+      <div
+        id="status"
+        class="status">
+        Select an officer to start scanning.
+      </div>
+
+      <div
+        id="result"
+        class="result">
+      </div>
+
+    </div>
+
+
+    <!-- RECENT SCANS -->
+
+    <div class="card">
+
+      <div class="title">
+        🕐 Recent Scans
+      </div>
+
+      <div id="recent">
+        <div style="text-align:center;color:#999;">
+          No scans yet.
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- HOW TO USE -->
+
+    <div class="card">
+
+      <div class="title">
+        📖 How to Use
+      </div>
+
+      <div class="step">
+
+        <div class="number">1</div>
+
+        <div>
+          <strong>Select your name</strong><br>
+          Choose the officer who is taking attendance.
+        </div>
+
+      </div>
+
+
+      <div class="step">
+
+        <div class="number">2</div>
+
+        <div>
+          <strong>Allow camera access</strong><br>
+          Allow the browser to use the camera when asked.
+        </div>
+
+      </div>
+
+
+      <div class="step">
+
+        <div class="number">3</div>
+
+        <div>
+          <strong>Point at the student's QR</strong><br>
+          No photo or shutter button is needed.
+        </div>
+
+      </div>
+
+
+      <div class="step">
+
+        <div class="number">4</div>
+
+        <div>
+          <strong>Done!</strong><br>
+          The QR is detected automatically and attendance
+          is recorded with the date and time.
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="footer">
+      BSCE 1B — EVENING • QR ATTENDANCE
+    </div>
+
+  </div>
+
+
+<script>
+
+  /*
+   * =====================================================
+   * YOUR GOOGLE APPS SCRIPT BACKEND
+   * =====================================================
+   */
+
+  const APPS_SCRIPT_URL =
+    "https://script.google.com/macros/s/AKfycbxCswNYwEpWfjKpC--EmOkXQdgxNrivNtyNLpRVrosrEUpwma4R7JbSdLUVhF9-cMFFfg/exec";
+
+
+  let scanner = null;
+
+  let scanning = false;
+
+  let lastScanned = "";
+
+  let lastScanTime = 0;
+
+
+  /*
+   * =====================================================
+   * OFFICER SELECT
+   * =====================================================
+   */
+
+  document
+    .getElementById("officer")
+    .addEventListener(
+      "change",
+      function() {
+
+        const officer = this.value;
+
+        if (!officer) {
+
+          stopScanner();
+
+          setStatus(
+            "Select an officer to start scanning."
+          );
+
+          return;
+
+        }
+
+        startScanner();
+
+      }
+    );
+
+
+  /*
+   * =====================================================
+   * START LIVE CAMERA
+   * =====================================================
+   */
+
+  function startScanner() {
+
+    if (scanning) {
+      return;
+    }
+
+
+    setStatus(
+      "Starting camera..."
+    );
+
+
+    scanner =
+      new Html5Qrcode(
+        "reader"
+      );
+
+
+    scanner
+      .start(
+
+        {
+          facingMode: "environment"
+        },
+
+        {
+          fps: 20,
+
+          qrbox: {
+            width: 250,
+            height: 250
+          },
+
+          aspectRatio: 1.0
+
+        },
+
+        onScanSuccess,
+
+        function(errorMessage) {
+          // Ignore normal scanning errors.
+        }
+
+      )
+
+      .then(function() {
+
+        scanning = true;
+
+        setStatus(
+          "📷 Camera ready — point at a student's QR."
+        );
+
+      })
+
+      .catch(function(error) {
+
+        console.error(error);
+
+        setStatus(
+          "❌ Camera could not start. Check browser camera permission."
+        );
+
+      });
+
+  }
+
+
+  /*
+   * =====================================================
+   * STOP CAMERA
+   * =====================================================
+   */
+
+  function stopScanner() {
+
+    if (
+      scanner &&
+      scanning
+    ) {
+
+      scanner
+        .stop()
+        .then(function() {
+
+          scanning = false;
+
+        })
+        .catch(function() {
+
+          scanning = false;
+
+        });
+
+    }
+
+  }
+
+
+  /*
+   * =====================================================
+   * QR DETECTED
+   * =====================================================
+   */
+
+  function onScanSuccess(
+    decodedText
+  ) {
+
+    const now =
+      Date.now();
+
+
+    /*
+     * Prevent the same QR from being
+     * processed repeatedly.
+     */
+
+    if (
+      decodedText === lastScanned &&
+      now - lastScanTime < 3000
+    ) {
+
+      return;
+
+    }
+
+
+    lastScanned =
+      decodedText;
+
+    lastScanTime =
+      now;
+
+
+    const officer =
+      document
+        .getElementById("officer")
+        .value;
+
+
+    if (!officer) {
+
+      return;
+
+    }
+
+
+    /*
+     * Extract student ID.
+     */
+
+    let studentId =
+      decodedText.trim();
+
+
+    try {
+
+      const url =
+        new URL(
+          decodedText
+        );
+
+
+      const possibleId =
+        url.searchParams.get(
+          "student"
+        );
+
+
+      if (possibleId) {
+
+        studentId =
+          possibleId;
+
+      }
+
+    }
+    catch(e) {
+      // QR contains plain student ID.
+    }
+
+
+    showResult(
+      "⏳ Recording attendance...",
+      "success"
+    );
+
+
+    setStatus(
+      "QR detected — recording..."
+    );
+
+
+    /*
+     * Send to Apps Script.
+     */
+
+    recordAttendance(
+      studentId,
+      officer
+    );
+
+  }
+
+
+  /*
+   * =====================================================
+   * SEND ATTENDANCE
+   * =====================================================
+   */
+
+  function recordAttendance(
+    studentId,
+    officer
+  ) {
+
+    /*
+     * The request is sent to your
+     * Apps Script backend.
+     */
+
+    const callbackName =
+      "attendanceCallback_" +
+      Date.now();
+
+
+    window[callbackName] =
+      function(response) {
+
+        try {
+
+          if (
+            response &&
+            response.success
+          ) {
+
+            showResult(
+
+              "✓ PRESENT<br>" +
+
+              "<span class='small'>" +
+              escapeHtml(
+                response.student ||
+                studentId
+              ) +
+
+              "<br>" +
+
+              escapeHtml(
+                response.date ||
+                getDate()
+              ) +
+
+              " • " +
+
+              escapeHtml(
+                response.time ||
+                getTime()
+              ) +
+
+              "</span>",
+
+              "success"
+
+            );
+
+
+            setStatus(
+              "✓ Recorded — ready for next student."
+            );
+
+
+            addRecent(
+
+              response.student ||
+              studentId,
+
+              response.date ||
+              getDate(),
+
+              response.time ||
+              getTime(),
+
+              officer
+
+            );
+
+          }
+
+          else if (
+            response &&
+            response.duplicate
+          ) {
+
+            showResult(
+
+              "⚠ ALREADY PRESENT<br>" +
+
+              "<span class='small'>" +
+              escapeHtml(
+                response.message ||
+                "Already recorded."
+              ) +
+              "</span>",
+
+              "duplicate"
+
+            );
+
+
+            setStatus(
+              "Ready for next student."
+            );
+
+          }
+
+          else {
+
+            showResult(
+              "❌ NOT RECORDED<br>" +
+              "<span class='small'>" +
+              "Please try scanning again." +
+              "</span>",
+              "error"
+            );
+
+            setStatus(
+              "Ready for next student."
+            );
+
+          }
+
+        }
+
+        catch(error) {
+
+          console.error(error);
+
+        }
+
+
+        delete window[
+          callbackName
+        ];
+
+      };
+
+
+    /*
+     * JSONP request.
+     */
+
+    const script =
+      document.createElement(
+        "script"
+      );
+
+
+    const separator =
+      APPS_SCRIPT_URL.includes("?")
+        ? "&"
+        : "?";
+
+
+    script.src =
+      APPS_SCRIPT_URL +
+      separator +
+      "action=recordAttendance" +
+      "&studentId=" +
+      encodeURIComponent(
+        studentId
+      ) +
+      "&officer=" +
+      encodeURIComponent(
+        officer
+      ) +
+      "&callback=" +
+      callbackName;
+
+
+    script.onerror =
+      function() {
+
+        showResult(
+          "❌ CONNECTION ERROR",
+          "error"
+        );
+
+        setStatus(
+          "Could not contact attendance system."
+        );
+
+      };
+
+
+    document
+      .body
+      .appendChild(
+        script
+      );
+
+
+    /*
+     * Remove old request after 10 seconds.
+     */
+
+    setTimeout(
+      function() {
+
+        if (
+          script.parentNode
+        ) {
+
+          script
+            .parentNode
+            .removeChild(
+              script
+            );
+
+        }
+
+      },
+      10000
+    );
+
+  }
+
+
+  /*
+   * =====================================================
+   * RECENT SCANS
+   * =====================================================
+   */
+
+  function addRecent(
+    name,
+    date,
+    time,
+    officer
+  ) {
+
+    const recent =
+      document.getElementById(
+        "recent"
+      );
+
+
+    if (
+      recent.innerText.includes(
+        "No scans yet"
+      )
+    ) {
+
+      recent.innerHTML =
+        "";
+
+    }
+
+
+    const item =
+      document.createElement(
+        "div"
+      );
+
+
+    item.className =
+      "recent-item";
+
+
+    item.innerHTML =
+
+      "<div class='recent-name'>" +
+
+      "✓ " +
+      escapeHtml(
+        name
+      ) +
+
+      "</div>" +
+
+      "<div class='recent-info'>" +
+
+      escapeHtml(
+        date
+      ) +
+
+      " • " +
+
+      escapeHtml(
+        time
+      ) +
+
+      " • " +
+
+      escapeHtml(
+        officer
+      ) +
+
+      "</div>";
+
+
+    recent
+      .insertBefore(
+        item,
+        recent.firstChild
+      );
+
+
+    /*
+     * Keep only latest 8 scans.
+     */
+
+    while (
+      recent.children.length > 8
+    ) {
+
+      recent.removeChild(
+        recent.lastChild
+      );
+
+    }
+
+  }
+
+
+  /*
+   * =====================================================
+   * RESULT
+   * =====================================================
+   */
+
+  function showResult(
+    message,
+    type
+  ) {
+
+    const result =
+      document.getElementById(
+        "result"
+      );
+
+
+    result.innerHTML =
+      message;
+
+
+    result.className =
+      "result " +
+      type;
+
+
+    result.style.display =
+      "block";
+
+  }
+
+
+  /*
+   * =====================================================
+   * STATUS
+   * =====================================================
+   */
+
+  function setStatus(
+    message
+  ) {
+
+    document
+      .getElementById(
+        "status"
+      )
+      .innerHTML =
+      message;
+
+  }
+
+
+  /*
+   * =====================================================
+   * DATE
+   * =====================================================
+   */
+
+  function getDate() {
+
+    return new Date()
+      .toLocaleDateString(
+        "en-US",
+        {
+          month: "long",
+          day: "numeric",
+          year: "numeric"
+        }
+      );
+
+  }
+
+
+  /*
+   * =====================================================
+   * TIME
+   * =====================================================
+   */
+
+  function getTime() {
+
+    return new Date()
+      .toLocaleTimeString(
+        "en-US",
+        {
+          hour: "numeric",
+          minute: "2-digit"
+        }
+      );
+
+  }
+
+
+  /*
+   * =====================================================
+   * HTML ESCAPE
+   * =====================================================
+   */
+
+  function escapeHtml(
+    text
+  ) {
+
+    const div =
+      document.createElement(
+        "div"
+      );
+
+    div.textContent =
+      text == null
+        ? ""
+        : String(text);
+
+    return div.innerHTML;
+
+  }
+
+</script>
+
+</body>
+</html>
